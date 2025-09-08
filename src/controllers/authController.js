@@ -6,6 +6,12 @@ exports.register = async (req, res) => {
   try {
     const { name, email, password, role } = req.body;
 
+    // Email already exists ah check pannu
+    const userExists = await pool.query("SELECT * FROM users WHERE email = $1", [email]);
+    if (userExists.rows.length > 0) {
+      return res.status(400).json({ error: "Email already registered!" });
+    }
+
     // password hash
     const hashedPassword = await bcrypt.hash(password, 10);
 
